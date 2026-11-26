@@ -234,6 +234,80 @@ UxnRunResult uxn_run(Uxn *vm, size_t max_steps) {
                 uint16_t value = stack_pop(stack, op.short_mode);
                 restore_if_keep(stack, saved_pointer, op.keep_mode);
                 stack_push(other_stack, value, op.short_mode);
+            } else if (op.base == 0x10) { // LDZ
+                uint16_t address = stack_pop(stack, false);
+                restore_if_keep(stack, saved_pointer, op.keep_mode);
+
+                if (op.short_mode) {
+                    uint8_t big = vm->ram[address];
+
+                    uint16_t little_address = (address + 1) & 0xFF;
+                    uint8_t little = vm->ram[little_address];
+
+                    uint16_t result = (uint16_t)((big << 8) + little);
+
+                    stack_push(stack, result, op.short_mode);
+                } else {
+                    stack_push(stack, read8(vm->ram, address), op.short_mode);
+                }
+            } else if (op.base == 0x11) { // SDZ
+                uint16_t address = stack_pop(stack, false);
+                uint16_t value = stack_pop(stack, op.short_mode);
+                restore_if_keep(stack, saved_pointer, op.keep_mode);
+
+                if (op.short_mode) {
+                    uint16_t little_address = (address + 1) & 0xFF;
+
+                    write8(vm->ram, address, value >> 8);
+                    write8(vm->ram, little_address, value & 0xFF);
+                } else {
+                    write8(vm->ram, address, (uint8_t)value);
+                }
+            } else if (op.base == 0x12) { // LDR
+                uint16_t raw_offset = stack_pop(stack, false);
+                uint16_t offset = sign_extend8((uint8_t)raw_offset);
+                uint16_t address = vm->pc + offset;
+
+                restore_if_keep(stack, saved_pointer, op.keep_mode);
+
+                if (op.short_mode) {
+                    stack_push(stack, read16(vm->ram, address), op.short_mode);
+                } else {
+                    stack_push(stack, read8(vm->ram, address), op.short_mode);
+                }
+            } else if (op.base == 0x13) { // SDR
+                uint16_t raw_offset = stack_pop(stack, false);
+                uint16_t offset = sign_extend8((uint8_t)raw_offset);
+                uint16_t address = vm->pc + offset;
+                uint16_t value = stack_pop(stack, op.short_mode);
+                restore_if_keep(stack, saved_pointer, op.keep_mode);
+
+                if (op.short_mode) {
+                    write16(vm->ram, address, value);
+                } else {
+                    write8(vm->ram, address, (uint8_t)value);
+                }
+            } else if (op.base == 0x14) { // LDA
+                uint16_t address = stack_pop(stack, true);
+
+                restore_if_keep(stack, saved_pointer, op.keep_mode);
+
+                if (op.short_mode) {
+                    stack_push(stack, read16(vm->ram, address), op.short_mode);
+                } else {
+                    stack_push(stack, read8(vm->ram, address), op.short_mode);
+                }
+            } else if (op.base == 0x15) { // SDA
+                uint16_t address = stack_pop(stack, true);
+                uint16_t value = stack_pop(stack, op.short_mode);
+
+                restore_if_keep(stack, saved_pointer, op.keep_mode);
+
+                if (op.short_mode) {
+                    write16(vm->ram, address, value);
+                } else {
+                    write8(vm->ram, address, (uint8_t)value);
+                }
             } else {
                 vm->pc--;
                 return UXN_RUN_UNSUPPORTED;

@@ -14,6 +14,7 @@ int main(void) {
         test_control_opcodes() ||
         test_immediate_control_and_literal_opcodes() ||
         test_decode_opcode_exhaustive() ||
+        test_memory_device_opcodes() ||
         test_decode_opcode();
 
     puts("All tests passed!");
