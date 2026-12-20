@@ -14,6 +14,7 @@ COMMON = src/stack.c \
          src/memory.c \
          src/opcode.c \
          src/uxn.c \
+         src/devices.c \
          src/execute.c
 
 TESTS = tests/test_main.c \

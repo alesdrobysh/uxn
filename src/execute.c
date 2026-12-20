@@ -1,7 +1,9 @@
 #include <assert.h>
+#include <stdio.h>
 #include "execute.h"
 #include "opcode.h"
 #include "stack.h"
+#include "devices.h"
 
 static inline void restore_if_keep(UxnStack *stack, uint8_t saved, bool keep) {
     if (keep) stack->pointer = saved;
@@ -308,6 +310,21 @@ UxnRunResult uxn_run(Uxn *vm, size_t max_steps) {
                 } else {
                     write8(vm->ram, address, (uint8_t)value);
                 }
+            } else if (op.base == 0x16) { // DEI
+                uint8_t port = (uint8_t)stack_pop(stack, false);
+
+                restore_if_keep(stack, saved_pointer, op.keep_mode);
+
+                uint16_t value = device_read(vm, port, op.short_mode);
+
+                stack_push(stack, value, op.short_mode);
+            } else if (op.base == 0x17) { // DEO
+                uint8_t port = (uint8_t)stack_pop(stack, false);
+                uint16_t value = stack_pop(stack, op.short_mode);
+
+                restore_if_keep(stack, saved_pointer, op.keep_mode);
+
+                device_write(vm, port, value, op.short_mode);
             } else {
                 vm->pc--;
                 return UXN_RUN_UNSUPPORTED;

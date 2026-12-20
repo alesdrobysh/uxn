@@ -170,32 +170,32 @@ int test_memory_device_opcodes(void) {
     assert(vm->working.pointer == 0);
 
     // /* DEI / DEO access device ports, including short adjacent-byte accesses. */
-    // uxn_init(vm);
-    // vm->dev[0x20] = 0xE1;
-    // stack_push8(&vm->working, 0x20);
-    // run_single_opcode(vm, 0x16);
-    // assert(vm->working.pointer == 1 && vm->working.data[0] == 0xE1);
+    uxn_init(vm);
+    vm->dev[0x20] = 0xE1;
+    stack_push8(&vm->working, 0x20);
+    run_single_opcode(vm, 0x16);
+    assert(vm->working.pointer == 1 && vm->working.data[0] == 0xE1);
 
-    // uxn_init(vm);
-    // vm->dev[0xFE] = 0x12;
-    // vm->dev[0xFF] = 0x34;
-    // stack_push8(&vm->working, 0xFE);
-    // run_single_opcode(vm, 0x36);
-    // assert(vm->working.pointer == 2);
-    // assert(vm->working.data[0] == 0x12 && vm->working.data[1] == 0x34);
+    uxn_init(vm);
+    vm->dev[0xFE] = 0x12;
+    vm->dev[0xFF] = 0x34;
+    stack_push8(&vm->working, 0xFE);
+    run_single_opcode(vm, 0x36);
+    assert(vm->working.pointer == 2);
+    assert(vm->working.data[0] == 0x12 && vm->working.data[1] == 0x34);
 
-    // uxn_init(vm);
-    // stack_push8(&vm->working, 0xA9);
-    // stack_push8(&vm->working, 0x21);
-    // run_single_opcode(vm, 0x17);
-    // assert(vm->dev[0x21] == 0xA9 && vm->working.pointer == 0);
+    uxn_init(vm);
+    stack_push8(&vm->working, 0xA9);
+    stack_push8(&vm->working, 0x21);
+    run_single_opcode(vm, 0x17);
+    assert(vm->dev[0x21] == 0xA9 && vm->working.pointer == 0);
 
-    // uxn_init(vm);
-    // stack_push16(&vm->working, 0xCAFE);
-    // stack_push8(&vm->working, 0x30);
-    // run_single_opcode(vm, 0x37);
-    // assert(vm->dev[0x30] == 0xCA && vm->dev[0x31] == 0xFE);
-    // assert(vm->working.pointer == 0);
+    uxn_init(vm);
+    stack_push16(&vm->working, 0xCAFE);
+    stack_push8(&vm->working, 0x30);
+    run_single_opcode(vm, 0x37);
+    assert(vm->dev[0x30] == 0xCA && vm->dev[0x31] == 0xFE);
+    assert(vm->working.pointer == 0);
 
     uxn_destroy(vm);
     return 0;
