@@ -8,7 +8,7 @@ int test_vm_structure(void) {
         return 1;
     }
 
-    assert(vm->pc == 0x100);
+    assert(vm->pc == UXN_ROM_START);
 
     assert(vm->working.pointer == 0);
     assert(vm->ret.pointer == 0);
