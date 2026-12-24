@@ -46,7 +46,7 @@ int execute_rom(Uxn* vm, const char* filename) {
         return (int)load_result;
     }
 
-    UxnRunResult run_result = uxn_run(vm, 1000);
+    UxnRunResult run_result = uxn_run(vm, 1000000);
 
     if (run_result == UXN_RUN_STEP_LIMIT) {
         fprintf(stderr, "Step limit achieved\n");
